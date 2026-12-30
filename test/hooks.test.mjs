@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -118,4 +118,22 @@ test('the commit gate refuses a commit whose gate ran past the time limit', () =
   const output = JSON.parse(result.stdout);
   assert.equal(output.hookSpecificOutput.permissionDecision, 'deny');
   assert.match(output.hookSpecificOutput.permissionDecisionReason, /did not finish in time[\s\S]*gates\.mjs fast/);
+});
+
+test('the commit gate checks a commit that names its files on the command line', () => {
+  const dir = repo({ fast: [{ id: 'clippy', name: 'clippy', command: `${ECHO_FAIL_ON_BETA} {cargo-packages}`, paths: ['crates/'] }] });
+  writeFileSync(join(dir, 'crates/beta/src/lib.rs'), 'pub fn b() {}\n');
+  const denied = hook(dir, 'commit-gate.mjs', { tool_name: 'Bash', tool_input: { command: 'git commit -m "beta" crates/beta/src/lib.rs' } });
+  assert.equal(denied?.hookSpecificOutput?.permissionDecision, 'deny', 'nothing staged, the path comes with the commit');
+});
+
+test('the hooks finish before the timeouts Claude Code kills them at', () => {
+  const settings = JSON.parse(readFileSync(join(source, 'templates/claude-settings.json'), 'utf8'));
+  const timeouts = new Map(
+    Object.values(settings.hooks).flatMap(groups => groups.flatMap(group => group.hooks.map(entry => [entry.command.match(/([\w-]+\.mjs)/)[1], entry.timeout]))),
+  );
+  for (const name of ['stop-gate.mjs', 'commit-gate.mjs']) {
+    const budget = Number(readFileSync(join(source, 'adapters/claude/hooks', name), 'utf8').match(/BUDGET_MS = .*\|\| (\d+)/)[1]);
+    assert.ok(budget < timeouts.get(name) * 1000, `${name}: ${budget} ms of gates in a ${timeouts.get(name)} s hook`);
+  }
 });
