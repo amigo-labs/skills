@@ -14,7 +14,7 @@ What the shared spec skills (`spec`, `spec-build`, `spec-check`, `spec-extract`,
 - **Build check** — the command that proves the build is green before `spec-build` starts.
 - **Conventions** — where the code conventions are (module/crate rules, user-visible strings, i18n, doc comments), the forbidden patterns and the definition of done.
 - **Stopping points** — what needs the user instead of a decision by the agent (new dependency, `unsafe`, disabled test, public API, …).
-- **Sizing** — how big one session's work may be (e.g. "about one M task, ~400 changed lines").
+- **Sizing** — how big one feature spec may be, so that its pull request stays reviewable (e.g. "one M task, ~400 changed lines; split anything larger"). It limits a spec, not a session.
 - **Commits** — Conventional Commits scopes, what never shares a commit, one example with AC IDs.
 - **Language** — optional: the language of specs, commit messages and code comments; default English.
 - **Improve** — optional, for the `improve` skill: how to serve the UI for a width sweep (build + preview command and URL), where stress-state setup files live, the project's own checks to run first (a token or style lint, translation-key parity, …), and constraints a builder must keep beyond **Conventions**.

@@ -52,7 +52,6 @@ Consumers follow `main` (`ref` in their `.agents/skills.json`), so everything me
 
 - **Hooks fail open.** Every hook swallows its own errors, so a broken hook looks like a passing one. The same goes for a `gates.json` that is not valid JSON. Prove a hook change with a test, not by watching it stay quiet.
 - **`mirror()` makes `.claude/skills` an exact copy of `.agents/skills`.** A skill that exists only in the mirror is deleted; move it to `.agents/skills` before the first sync.
-- **`update()` changes files before all checks are done.** A missing `_shared` folder or `agents-md` block stops it half-way with the old lock file in place. Run the sync on a clean tree and rerun it after fixing the cause.
 - **Renaming a skill** means changing `skills` in every consumer's `.agents/skills.json`; until then their sync fails.
-- The hooks have their own time budget (`COMMIT_GATE_TIMEOUT_MS`) and ignore a gate's `timeoutMinutes`, which only `gates.mjs` honours.
+- The hooks have a time budget for all their gates together (`STOP_GATE_TIMEOUT_MS`, `COMMIT_GATE_TIMEOUT_MS`), which must stay below the hook's `timeout` in the consumer's `.claude/settings.json`. They ignore a gate's `timeoutMinutes`, which only `gates.mjs` honours.
 - `STOP_GATE=off` and `COMMIT_GATE=off` switch the two gate hooks off; both are for the user, not for an agent that is blocked.

@@ -35,7 +35,7 @@ AGENTS.md                    profile + managed block; CLAUDE.md contains only `@
 
 Why copies: Claude Code reads only `.claude/skills/`, and plugins declared in a repository's settings don't load in Claude Code cloud sessions. Symlinks break on Windows checkouts without symlink support, and submodules are not initialized in a fresh clone. A committed copy works everywhere and shows up in code review. `--check` keeps the copies honest.
 
-Skills that only one repository needs (e.g. `verify-pin` in amigo-metropolis) live in that repository's `.agents/skills/` and are mirrored the same way; sync never overwrites them.
+Skills that only one repository needs (e.g. `verify-pin` in metropolis) live in that repository's `.agents/skills/` and are mirrored the same way; sync never overwrites them.
 
 ### Commands
 
@@ -92,10 +92,12 @@ Adaptations: references to `CLAUDE.md` also accept `AGENTS.md`, paths include `.
 
 | Repository | Shared skills | Own skills |
 | ---------- | ------------- | ---------- |
-| amigo-pincel | spec workflow, qa, ui-polish, improve | — |
-| amigo-blinzel | spec workflow, qa | — |
-| amigo-krake | spec workflow, qa | — |
-| amigo-engine | spec workflow, qa | — |
-| amigo-game | spec workflow, qa | deep-scan |
-| amigo-metropolis | — | verify-pin (also mirrored to `.grok/skills`) |
-| amigo-native | — | audit-crates, rust-check |
+| blinzel | spec workflow, qa | — |
+| clove | spec workflow, qa | verify-pin |
+| krake | spec workflow, qa, ui-polish, improve | — |
+| metropolis | spec workflow, qa | verify-pin (everything also mirrored to `.grok/skills`) |
+| native | — | audit-crates, rust-check |
+| pincel | spec workflow, qa, ui-polish, improve | — |
+| sofarr | spec workflow, qa | — |
+| threadwalker | spec workflow, qa | deep-scan |
+| werft | spec workflow, qa | — |
