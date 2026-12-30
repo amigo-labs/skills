@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { gateTimeoutMs, invalidTimeouts, runGates } from '../skills/qa/scripts/lib.mjs';
+import { failedOnLock, gateTimeoutMs, invalidTimeouts, runGates } from '../skills/qa/scripts/lib.mjs';
 
 const source = resolve(fileURLToPath(import.meta.url), '..', '..');
 // A command that runs about two seconds
@@ -47,6 +47,28 @@ test('runGates applies a gate’s timeoutMinutes only with perGateTimeouts', asy
   // The caller's limit still holds for a gate without its own.
   const tight = await runGates(dir, [free], { timeoutMs: 300, perGateTimeouts: true });
   assert.equal(tight[0].status, 'timeout');
+});
+
+test('runGates shares budgetMs between gates that wait for each other', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'skills-gates-'));
+  const chain = [
+    { id: 'a', name: 'a', command: SLOW },
+    { id: 'b', name: 'b', command: SLOW, needs: ['a'] },
+  ];
+  const started = Date.now();
+  const results = await runGates(dir, chain, { budgetMs: 3000 });
+  assert.deepEqual(
+    results.map(result => result.status),
+    ['ok', 'timeout'],
+  );
+  assert.ok(Date.now() - started < 3900, 'the whole list stays within the budget');
+});
+
+test('failedOnLock takes a broken pipe for a lock only on Windows', () => {
+  const pipe = { status: 'failed', output: 'Broken pipe (os error 32)' };
+  assert.equal(failedOnLock(pipe, 'linux'), false);
+  assert.equal(failedOnLock(pipe, 'win32'), true);
+  assert.equal(failedOnLock({ status: 'failed', output: 'EBUSY: resource busy' }, 'linux'), true);
 });
 
 /** A repository with the qa skill synced from this checkout and the given gates. */
