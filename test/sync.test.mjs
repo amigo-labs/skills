@@ -118,3 +118,16 @@ test('a skill that needs a shared folder gets it installed and mirrored', () => 
   assert.ok(!existsSync(join(dir, '.agents/skills/_shared')), 'removed with the last skill that needed it');
   assert.equal(sync(dir, '--check').status, 0);
 });
+
+test('a sync that cannot finish changes nothing', () => {
+  const dir = consumer(FULL);
+  sync(dir, '--from', source);
+  const before = readFileSync(join(dir, '.agents/skills.lock.json'), 'utf8');
+  writeFileSync(join(dir, '.agents/skills.json'), JSON.stringify({ ...FULL, agentsMd: ['spec-workflow', 'missing'] }));
+  appendFileSync(join(dir, '.agents/skills/qa/SKILL.md'), 'local edit\n');
+  const result = sync(dir, '--from', source);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /block "missing" does not exist/);
+  assert.match(readFileSync(join(dir, '.agents/skills/qa/SKILL.md'), 'utf8'), /local edit/, 'refused before the first write');
+  assert.equal(readFileSync(join(dir, '.agents/skills.lock.json'), 'utf8'), before);
+});
